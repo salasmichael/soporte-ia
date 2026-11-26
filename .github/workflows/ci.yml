@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: soporte
+          POSTGRES_PASSWORD: soporte
+          POSTGRES_DB: soporte
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U soporte"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://soporte:soporte@localhost:5432/soporte
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Cargar esquema en la base de prueba
+        run: psql "$DATABASE_URL" -f ../db/init.sql
+      - run: npm run build
+      - run: npm test --if-present
