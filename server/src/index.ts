@@ -1,0 +1,27 @@
+import express, { type NextFunction, type Request, type Response } from "express";
+import cors from "cors";
+import { ZodError } from "zod";
+import { env } from "./config/env.js";
+import { productsRouter } from "./routes/products.js";
+import { ordersRouter } from "./routes/orders.js";
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.get("/health", (_req, res) => res.json({ ok: true }));
+app.use("/products", productsRouter);
+app.use("/orders", ordersRouter);
+
+// Manejo de errores centralizado
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof ZodError) {
+    return res.status(400).json({ error: "Datos inválidos", detalles: err.issues });
+  }
+  console.error(err);
+  res.status(500).json({ error: "Error interno" });
+});
+
+app.listen(env.PORT, () => {
+  console.log(`API escuchando en http://localhost:${env.PORT}`);
+});
