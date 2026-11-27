@@ -67,3 +67,13 @@ INSERT INTO orders (customer_id, estado, total) VALUES
   (2, 'pendiente', 89.00);
 
 INSERT INTO order_items VALUES (1, 1, 1), (1, 3, 1), (2, 2, 1);
+
+CREATE TABLE knowledge_chunks (
+  id SERIAL PRIMARY KEY,
+  documento TEXT NOT NULL,
+  contenido TEXT NOT NULL,
+  embedding vector(768) NOT NULL
+);
+
+CREATE INDEX knowledge_chunks_embedding_idx
+  ON knowledge_chunks USING hnsw (embedding vector_cosine_ops);
