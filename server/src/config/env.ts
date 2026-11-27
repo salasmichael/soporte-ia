@@ -8,6 +8,8 @@ const schema = z.object({
   LLM_MODEL: z.string().optional(),
   EMBEDDING_PROVIDER: z.string().default("gemini"),
   GEMINI_API_KEY: z.string().optional(),
+  EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
+  EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(768),
 });
 
 export const env = schema.parse(process.env);

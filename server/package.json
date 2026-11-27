@@ -7,7 +7,9 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "node --import tsx --test \"src/**/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "demo:embeddings": "tsx src/scripts/embeddings-demo.ts",
+    "seed:knowledge": "tsx src/scripts/seed-knowledge.ts"
   },
   "keywords": [],
   "type": "module",
