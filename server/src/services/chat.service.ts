@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { SYSTEM_PROMPT } from "../agent/prompts.js";
 import type { LLMProvider } from "../llm/provider.js";
+
+import { buildSystemPrompt } from "../agent/prompts.js";
+import type { Retriever } from "../rag/retriever.js";
+
 
 export const chatInputSchema = z.object({
   messages: z
@@ -19,11 +22,24 @@ export const chatInputSchema = z.object({
 
 export type ChatInput = z.infer<typeof chatInputSchema>;
 
-export async function chat(provider: LLMProvider, input: ChatInput) {
+export async function chat(provider: LLMProvider, retrieve: Retriever, input: ChatInput) {
+  const pregunta = input.messages[input.messages.length - 1].content;
+  const hits = await retrieve(pregunta);
+
   const result = await provider.chat(input.messages, {
-    system: SYSTEM_PROMPT,
+    system: buildSystemPrompt(hits),
     temperature: 0.3,
     maxTokens: 1000,
   });
-  return { reply: result.text, usage: result.usage, finishReason: result.finishReason };
+
+  return {
+    reply: result.text,
+    sources: hits.map((h, i) => ({
+      id: i + 1,
+      documento: h.documento,
+      similitud: Number(h.similitud.toFixed(3)),
+    })),
+    usage: result.usage,
+    finishReason: result.finishReason,
+  };
 }

@@ -8,6 +8,14 @@ import { createChatRouter } from "./routes/chat.js";
 import { createLLMProvider } from "./llm/index.js";
 import { createKnowledgeRouter } from "./routes/knowledge.js";
 import { createEmbeddingProvider } from "./rag/index.js";
+import { createRetriever } from "./rag/retriever.js";
+
+const embeddings = createEmbeddingProvider();
+const retriever = createRetriever(embeddings, {
+  k: env.RAG_TOP_K,
+  minSimilarity: env.RAG_MIN_SIMILARITY,
+});
+
 
 const app = express();
 app.use(cors());
@@ -31,9 +39,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Error interno" });
 });
 
-app.use("/chat", createChatRouter(createLLMProvider()));
-
-app.use("/knowledge", createKnowledgeRouter(createEmbeddingProvider()));
+app.use("/chat", createChatRouter(createLLMProvider(), retriever));
+app.use("/knowledge", createKnowledgeRouter(embeddings));
 
 app.listen(env.PORT, () => {
   console.log(`API escuchando en http://localhost:${env.PORT}`);
