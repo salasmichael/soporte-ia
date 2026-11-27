@@ -9,7 +9,9 @@
     "start": "node dist/index.js",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "demo:embeddings": "tsx src/scripts/embeddings-demo.ts",
-    "seed:knowledge": "tsx src/scripts/seed-knowledge.ts"
+    "seed:knowledge": "tsx src/scripts/seed-knowledge.ts",
+    "chunks:preview": "tsx src/scripts/chunks-preview.ts",
+    "index:knowledge": "tsx src/scripts/index-knowledge.ts"
   },
   "keywords": [],
   "type": "module",

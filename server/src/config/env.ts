@@ -10,6 +10,8 @@ const schema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(768),
+  RAG_TOP_K: z.coerce.number().int().min(1).max(10).default(4),
+  RAG_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.55),
 });
 
 export const env = schema.parse(process.env);
