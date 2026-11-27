@@ -6,6 +6,8 @@ import { productsRouter } from "./routes/products.js";
 import { ordersRouter } from "./routes/orders.js";
 import { createChatRouter } from "./routes/chat.js";
 import { createLLMProvider } from "./llm/index.js";
+import { createKnowledgeRouter } from "./routes/knowledge.js";
+import { createEmbeddingProvider } from "./rag/index.js";
 
 const app = express();
 app.use(cors());
@@ -30,6 +32,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 app.use("/chat", createChatRouter(createLLMProvider()));
+
+app.use("/knowledge", createKnowledgeRouter(createEmbeddingProvider()));
 
 app.listen(env.PORT, () => {
   console.log(`API escuchando en http://localhost:${env.PORT}`);
