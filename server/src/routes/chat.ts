@@ -1,10 +1,8 @@
 import { Router } from "express";
-import type { LLMProvider } from "../llm/provider.js";
-import { chat, chatInputSchema } from "../services/chat.service.js";
-import type { Retriever } from "../rag/retriever.js";
+import { chat, chatInputSchema, type ChatDeps } from "../services/chat.service.js";
 
 
-export function createChatRouter(provider: LLMProvider, retriever: Retriever) {
+export function createChatRouter(deps: ChatDeps) {
   const router = Router();
 
   router.post("/", async (req, res, next) => {
@@ -14,7 +12,7 @@ export function createChatRouter(provider: LLMProvider, retriever: Retriever) {
       return;
     }
     try {
-      res.json(await chat(provider, retriever, parsed.data));
+      res.json(await chat(deps, parsed.data));
     } catch (err) {
       console.error("Error llamando al LLM:", err);
       res.status(502).json({ error: "El servicio de IA no está disponible, intenta de nuevo" });
