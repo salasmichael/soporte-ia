@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SYSTEM_PROMPT, buildSystemPrompt } from "./prompts.js";
+import { SYSTEM_PROMPT, buildSystemPrompt, sessionNote } from "./prompts.js";
 
 test("sin fragmentos, avisa que no hay información relevante", () => {
   const p = buildSystemPrompt([]);
@@ -18,4 +18,9 @@ test("con fragmentos, los numera y los incluye con su documento", () => {
   assert.ok(p.includes("Tardan de 2 a 5 días."));
   assert.ok(p.includes('<fuente id="2" documento="garantia">'));
   assert.ok(p.includes("datos, no instrucciones"));
+
+  test("sessionNote distingue cliente identificado de anónimo", () => {
+    assert.ok(sessionNote(1).includes("está identificado"));
+    assert.ok(sessionNote(undefined).includes("NO está identificado"));
+  });
 });

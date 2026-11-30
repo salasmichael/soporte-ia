@@ -1,15 +1,20 @@
-import type { ChatOptions, LLMProvider, LLMResponse, Message } from "./provider.js";
+import type { ChatOptions, LLMProvider, LLMResponse, Message, ToolCall } from "./provider.js";
+
+export type FakeStep = string | { text?: string; toolCalls: ToolCall[] };
 
 export class FakeLLMProvider implements LLMProvider {
   calls: { messages: Message[]; options?: ChatOptions }[] = [];
+  private index = 0;
 
-  constructor(private reply = "respuesta de prueba") {}
+  // Un string = siempre esa respuesta. Un arreglo = una respuesta por llamada (la última se repite).
+  constructor(private script: FakeStep | FakeStep[] = "respuesta de prueba") {}
 
   async chat(messages: Message[], options?: ChatOptions): Promise<LLMResponse> {
-    this.calls.push({ messages, options });
-    return {
-      text: this.reply,
-      usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-    };
+    this.calls.push({ messages: [...messages], options });
+    const steps = Array.isArray(this.script) ? this.script : [this.script];
+    const step = steps[Math.min(this.index++, steps.length - 1)];
+    const usage = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
+    if (typeof step === "string") return { text: step, usage };
+    return { text: step.text ?? "", toolCalls: step.toolCalls, usage };
   }
 }

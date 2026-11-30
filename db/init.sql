@@ -71,6 +71,7 @@ INSERT INTO order_items VALUES (1, 1, 1), (1, 3, 1), (2, 2, 1);
 CREATE TABLE knowledge_chunks (
   id SERIAL PRIMARY KEY,
   documento TEXT NOT NULL,
+  chunk_index INT NOT NULL DEFAULT 0,
   contenido TEXT NOT NULL,
   embedding vector(768) NOT NULL
 );
