@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { buildSystemPrompt, sessionNote } from "../agent/prompts.js";
+import { SYSTEM_PROMPT, sessionNote } from "../agent/prompts.js";
 import { runAgentTurn } from "../agent/run.js";
-import type { Tool } from "../agent/tools/types.js";
+import type { Tool, ToolSource } from "../agent/tools/types.js";
 import type { LLMProvider } from "../llm/provider.js";
-import type { Retriever } from "../rag/retriever.js";
 
 export const chatInputSchema = z.object({
   messages: z
@@ -26,29 +25,25 @@ export type ChatInput = z.infer<typeof chatInputSchema>;
 
 export interface ChatDeps {
   provider: LLMProvider;
-  retrieve: Retriever;
   tools: Tool[];
 }
 
 export async function chat(deps: ChatDeps, input: ChatInput) {
-  const pregunta = input.messages[input.messages.length - 1].content;
-  const hits = await deps.retrieve(pregunta);
+  const sources: ToolSource[] = [];
 
   const result = await runAgentTurn({
     provider: deps.provider,
     tools: deps.tools,
     messages: input.messages,
-    system: buildSystemPrompt(hits) + sessionNote(input.customerId),
-    ctx: { customerId: input.customerId },
+    system: SYSTEM_PROMPT + sessionNote(input.customerId),
+    ctx: { customerId: input.customerId, sources },
   });
 
   return {
     reply: result.text,
-    sources: hits.map((h, i) => ({
-      id: i + 1,
-      documento: h.documento,
-      similitud: Number(h.similitud.toFixed(3)),
-    })),
+    escalated: result.escalated,
+    stoppedBy: result.stoppedBy,
+    sources,
     toolCalls: result.trace,
     usage: result.usage,
     finishReason: result.finishReason,

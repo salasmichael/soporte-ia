@@ -15,6 +15,8 @@ export class FakeLLMProvider implements LLMProvider {
     const step = steps[Math.min(this.index++, steps.length - 1)];
     const usage = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
     if (typeof step === "string") return { text: step, usage };
+    // Igual que un modelo real: con toolMode "none" no puede pedir herramientas.
+    if (options?.toolMode === "none") return { text: step.text || "respuesta sin herramientas", usage };
     return { text: step.text ?? "", toolCalls: step.toolCalls, usage };
   }
 }
