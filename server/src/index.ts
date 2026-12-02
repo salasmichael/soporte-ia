@@ -9,7 +9,8 @@ import { createLLMProvider } from "./llm/index.js";
 import { createKnowledgeRouter } from "./routes/knowledge.js";
 import { createEmbeddingProvider } from "./rag/index.js";
 import { createRetriever } from "./rag/retriever.js";
-import { tools } from "./agent/tools/index.js";
+import { createTools } from "./agent/tools/index.js";
+
 
 
 const embeddings = createEmbeddingProvider();
@@ -41,7 +42,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Error interno" });
 });
 
-app.use("/chat", createChatRouter({ provider: createLLMProvider(), retrieve: retriever, tools }));
+const tools = createTools({ retrieve: retriever });
+app.use("/chat", createChatRouter({ provider: createLLMProvider(), tools }));
 app.use("/knowledge", createKnowledgeRouter(embeddings));
 
 app.listen(env.PORT, () => {

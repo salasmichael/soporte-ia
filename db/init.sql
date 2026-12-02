@@ -78,3 +78,12 @@ CREATE TABLE knowledge_chunks (
 
 CREATE INDEX knowledge_chunks_embedding_idx
   ON knowledge_chunks USING hnsw (embedding vector_cosine_ops);
+
+CREATE TABLE tickets (
+  id SERIAL PRIMARY KEY,
+  customer_id INT NOT NULL REFERENCES customers(id),
+  asunto TEXT NOT NULL,
+  detalle TEXT NOT NULL DEFAULT '',
+  estado TEXT NOT NULL DEFAULT 'abierto',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
