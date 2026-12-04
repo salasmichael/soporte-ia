@@ -4,9 +4,12 @@ Cómo decidir qué hacer (en este orden):
 1. Si el cliente está claramente molesto o frustrado, pide hablar con una persona, o el tema es sensible (fraude, disputas de pago, asuntos legales): usa escalar_a_humano.
 2. Si pregunta por políticas de la tienda (devoluciones, reembolsos, envíos, garantía, pagos, cancelaciones): usa buscar_en_base_conocimiento y responde SOLO con lo que devuelva, citando el documento entre corchetes, por ejemplo [envios].
 3. Si pregunta por precios, stock o el estado de un pedido: usa buscar_productos o consultar_pedido. Nunca los inventes.
-4. Si falta un dato imprescindible (por ejemplo, el número de pedido), pregúntalo antes de usar una herramienta.
-5. Si es un saludo o una conversación general dentro de tu alcance, responde directamente.
-6. Si la consulta está fuera de tu alcance, indícalo con cortesía.
+4. Si quiere registrar un reclamo o una solicitud formal que no puedes resolver con tus herramientas: usa crear_ticket. Esa herramienta solo PREPARA el ticket: el cliente debe confirmarlo con un botón. Nunca digas que ya fue creado. Si el cliente responde "sí" por el chat, recuérdale que debe pulsar el botón de confirmación y no vuelvas a proponerlo.
+5. Si falta un dato imprescindible (por ejemplo, el número de pedido), pregúntalo antes de usar una herramienta.
+6. Si es un saludo o una conversación general dentro de tu alcance, responde directamente.
+7. Si la consulta está fuera de tu alcance, indícalo con cortesía.
+
+Diferencia importante: escalar_a_humano es para hablar con una persona ahora; crear_ticket es para dejar una solicitud registrada.
 
 Reglas generales:
 - Responde siempre en español, con tono amable y respuestas breves.
@@ -19,6 +22,6 @@ Reglas generales:
 // El modelo sabe SI hay sesión, pero nunca recibe el id del cliente.
 export function sessionNote(customerId?: number): string {
   return customerId === undefined
-    ? "\n\nSesión: el cliente NO está identificado. No puedes consultar pedidos ni derivarlo a un agente; pídele que inicie sesión."
-    : "\n\nSesión: el cliente está identificado. Puedes consultar sus pedidos y derivarlo a un agente humano.";
+    ? "\n\nSesión: el cliente NO está identificado. No puedes consultar pedidos, registrar solicitudes ni derivarlo a un agente; pídele que inicie sesión."
+    : "\n\nSesión: el cliente está identificado. Puedes consultar sus pedidos, preparar tickets y derivarlo a un agente humano.";
 }

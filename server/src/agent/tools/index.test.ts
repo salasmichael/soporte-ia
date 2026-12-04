@@ -6,10 +6,10 @@ import { createTools } from "./index.js";
 
 const tools = createTools({ retrieve: async () => [] });
 
-test("el registro tiene las cuatro herramientas esperadas", () => {
+test("el registro tiene las cinco herramientas esperadas", () => {
   assert.deepEqual(
     tools.map((t) => t.name).sort(),
-    ["buscar_en_base_conocimiento", "buscar_productos", "consultar_pedido", "escalar_a_humano"]
+    ["buscar_en_base_conocimiento", "buscar_productos", "consultar_pedido", "crear_ticket", "escalar_a_humano"]
   );
 });
 
@@ -28,4 +28,11 @@ test("ninguna herramienta expone customerId al modelo", () => {
   for (const d of toToolDefs(tools)) {
     assert.ok(!JSON.stringify(d.parameters).includes("customerId"), `${d.name} expone customerId`);
   }
+});
+
+test("solo crear_ticket requiere confirmación", () => {
+  assert.deepEqual(
+    tools.filter((t) => t.requiresConfirmation).map((t) => t.name),
+    ["crear_ticket"]
+  );
 });
