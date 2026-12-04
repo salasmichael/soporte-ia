@@ -1,0 +1,82 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1c2230;
+  --muted: #5d6677;
+  --border: #d9dee7;
+  --accent: #2459d9;
+  --accent-text: #ffffff;
+  --user: #e4ecff;
+  --error-bg: #fdecec;
+  --error-text: #8c1d1d;
+  --ok-bg: #e7f6ec;
+  --warn-bg: #fff4dc;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151c;
+    --surface: #1b202b;
+    --text: #e8ebf2;
+    --muted: #9aa3b5;
+    --border: #2d3443;
+    --accent: #6c93ff;
+    --accent-text: #0d1220;
+    --user: #25314f;
+    --error-bg: #3a2024;
+    --error-text: #ffb4b4;
+    --ok-bg: #1d3226;
+    --warn-bg: #3a3220;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app { max-width: 760px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: var(--surface); border-inline: 1px solid var(--border); }
+header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+h1 { font-size: 1.1rem; margin: 0; }
+.controls { display: flex; gap: 12px; align-items: center; font-size: 0.85rem; color: var(--muted); }
+.controls select { margin-left: 6px; }
+
+button, select, textarea { font: inherit; color: inherit; }
+button, select { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.banner { padding: 8px 16px; background: var(--warn-bg); font-size: 0.9rem; }
+
+.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 85%; padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; }
+.bubble p { margin: 0; }
+.bubble.user { align-self: flex-end; background: var(--user); white-space: pre-wrap; }
+.bubble.assistant { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); }
+.bubble.assistant .text { white-space: pre-wrap; }
+.bubble.thinking { color: var(--muted); font-style: italic; }
+.bubble.error { align-self: flex-start; background: var(--error-bg); color: var(--error-text); }
+.bubble.error button { margin-top: 8px; }
+
+.sources { margin-top: 8px !important; font-size: 0.8rem; color: var(--muted); }
+.chip { display: inline-block; margin-left: 4px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; }
+
+.tech { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+.tech ul { padding-left: 18px; margin: 6px 0; }
+
+.action-card { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); }
+.action-card.action-confirmed { background: var(--ok-bg); border-color: var(--border); }
+.action-card.action-cancelled, .action-card.action-expired, .action-card.action-failed { border-color: var(--border); opacity: 0.85; }
+.action-title { font-weight: 600; font-size: 0.85rem; }
+.action-summary { margin: 4px 0 8px !important; }
+.action-buttons { display: flex; gap: 8px; }
+.action-hint, .action-note { margin-top: 6px !important; font-size: 0.8rem; color: var(--muted); }
+
+.empty { margin: auto; text-align: center; color: var(--muted); }
+.suggestions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+.composer { position: relative; display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); align-items: flex-end; }
+.composer textarea { flex: 1; resize: none; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.counter { position: absolute; right: 100px; top: 0; font-size: 0.75rem; color: var(--muted); }

@@ -25,7 +25,7 @@ const retriever = createRetriever(embeddings, {
 
 
 const app = express();
-app.use(cors());
+app.use(cors({ exposedHeaders: ["Retry-After"] }));
 app.use(express.json());
 
 app.use((req, _res, next) => {
