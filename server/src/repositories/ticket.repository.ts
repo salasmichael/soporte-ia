@@ -30,3 +30,11 @@ export async function createEscalationIfNone(
   );
   return { id: rows[0].id, nuevo: false };
 }
+
+export async function createTicket(customerId: number, asunto: string, detalle: string): Promise<number> {
+  const { rows } = await pool.query<{ id: number }>(
+    "INSERT INTO tickets (customer_id, asunto, detalle) VALUES ($1, $2, $3) RETURNING id",
+    [customerId, asunto, detalle]
+  );
+  return rows[0].id;
+}

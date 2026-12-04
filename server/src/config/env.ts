@@ -12,6 +12,10 @@ const schema = z.object({
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(768),
   RAG_TOP_K: z.coerce.number().int().min(1).max(10).default(4),
   RAG_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.55),
+  MAX_HISTORY_MESSAGES: z.coerce.number().int().min(2).max(100).default(20),
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
+  ACTION_TTL_MINUTES: z.coerce.number().int().positive().default(15),
 });
 
 export const env = schema.parse(process.env);

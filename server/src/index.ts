@@ -10,6 +10,10 @@ import { createKnowledgeRouter } from "./routes/knowledge.js";
 import { createEmbeddingProvider } from "./rag/index.js";
 import { createRetriever } from "./rag/retriever.js";
 import { createTools } from "./agent/tools/index.js";
+import { RateLimiter, rateLimit } from "./middleware/rate-limit.js";
+import { createActionStore } from "./repositories/action.repository.js";
+import { conversationStore } from "./repositories/conversation.repository.js";
+import { createActionsRouter } from "./routes/actions.js";
 
 
 
@@ -42,9 +46,25 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Error interno" });
 });
 
-const tools = createTools({ retrieve: retriever });
-app.use("/chat", createChatRouter({ provider: createLLMProvider(), tools }));
 app.use("/knowledge", createKnowledgeRouter(embeddings));
+
+const tools = createTools({ retrieve: retriever });
+const actionStore = createActionStore(env.ACTION_TTL_MINUTES);
+const chatLimiter = new RateLimiter(env.RATE_LIMIT_MAX, env.RATE_LIMIT_WINDOW_SECONDS * 1000);
+
+app.use(
+  "/chat",
+  rateLimit(chatLimiter),
+  createChatRouter({
+    provider: createLLMProvider(),
+    tools,
+    conversations: conversationStore,
+    actions: actionStore,
+    maxHistory: env.MAX_HISTORY_MESSAGES,
+  })
+);
+app.use("/actions", createActionsRouter({ store: actionStore, tools, conversations: conversationStore }));
+
 
 app.listen(env.PORT, () => {
   console.log(`API escuchando en http://localhost:${env.PORT}`);
